@@ -163,3 +163,25 @@ When EventLogger produces a new package version:
 6. SqliteDbManager version is bumped.
 
 This creates a consistent dependency chain using locally-built packages.
+
+# Dumb bash functions I used to revert or commit the version bumps only
+```bash
+function git_nuke_the_whole_generation {
+    for dir in */; do
+        [ -d "$dir/.git" ] || continue
+        echo "Cleaning $dir"
+        git -C "$dir" reset --hard HEAD
+        git -C "$dir" clean -fd
+    done
+}
+
+function git_commit_update_the_whole_generation {
+    for dir in */; do
+        [ -d "$dir/.git" ] || continue
+        echo "Adding and Committing csproj in $dir"
+        git -C "$dir" add *.csproj
+        git -C "$dir" commit -m "Update dependency packages"
+        git -C "$dir" push
+    done
+}
+```
